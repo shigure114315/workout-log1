@@ -72,7 +72,9 @@ textarea{font:inherit;font-size:12px;width:100%;min-height:120px;padding:12px;bo
 <h3>⏱️ タイマー</h3><p>「スタート」と「停止」で筋トレ時間を計り、「今日の筋トレ時間に保存」で記録します。</p>
 <h3>🔰 初心者おすすめコース</h3><p>ホームの一番下から開けます。やり方と期待できる効果を見ながら、「1セット完了を記録」で記録に追加されます。プランクは60秒タイマーつきです。</p>
 <h3>📅 履歴</h3><p>過去の記録を日ごとに見られます。一番下の「バックアップ・復元」で、記録を文字として書き出して保管したり、復元したりできます。</p>
+<h3>🤖 Androidでアプリをインストールする</h3><p>Chromeで開き、ホーム画面の「📲 アプリとして追加」→「インストールする」を押します。表示されないときは、右上のメニュー(︙)から「アプリをインストール」または「ホーム画面に追加」を選んでください。</p>
 <h3>🍎 iPhoneでホーム画面に追加する</h3><p>1. Safariでこのページを開く<br>2. 画面の下(または上)にある共有ボタン(四角から上向きの矢印)を押す<br>3. メニューを下にスクロールして「ホーム画面に追加」を選ぶ<br>4. 右上の「追加」を押す<br>追加したあとは、ホーム画面のアイコンから開いて使ってください。Safariで開いたときと記録が別々になることがあるため、記録を入れ始める前に追加しておくのがおすすめです。</p>
+<h3>⚠️ 運動の注意</h3><p>無理のない範囲で行ってください。痛みや体調に不安があるとき、持病やケガがある方は、始める前に医師に相談してください。</p>
 <h3>📱 ご注意</h3><p>記録はこのスマホのブラウザ内に保存されます。ブラウザのデータを消すと記録も消えます。Androidでホーム画面に追加するには、Chromeのメニュー(︙)から「ホーム画面に追加」を選んでください。</p>
 <button class="btn" onclick="closeHelp()">閉じる</button>
 </div></div>
@@ -110,15 +112,20 @@ function render(){
     if(t.sleep==null){h+='<div class="card nudge"><p class="big">😴 睡眠時間が未記録です</p><button class="btn sub" onclick="go(\'sleep\')">睡眠を入力</button></div>'}
 
     h+='<h2>今日のまとめ</h2><div class="card stats"><div><b>'+t.sets.length+'</b><span class="muted">セット</span></div><div><b>'+total+'</b><span class="muted">合計回数</span></div><div><b>'+fmt(t.secs)+'</b><span class="muted">筋トレ時間</span></div><div onclick="go(\'sleep\')" style="cursor:pointer"><b>'+(t.sleep==null?'--':t.sleep+'時間')+'</b><span class="muted">睡眠'+(t.sleep==null?'(タップで入力)':'')+'</span></div></div>';
+    if(!isApp()){
+      if(installEv){h+='<div class="card"><p class="big">📲 アプリとして追加</p><p class="muted">ホーム画面に追加して、アプリのように使えます。</p><button class="btn" onclick="doInstall()">インストールする</button></div>'}
+      else if(/iPhone|iPad|iPod/.test(navigator.userAgent)){h+='<div class="card"><p class="big">📲 ホーム画面に追加しよう</p><p class="muted">iPhoneでは、Safariの共有ボタンから追加します。</p><button class="btn sub" onclick="openHelp()">追加のしかたを見る</button></div>'}
+    }
     h+='<div class="card"><p class="big">🔰 初心者おすすめコース</p><p class="muted">器具なしの5種目。週2〜3回、1日おきから始めよう。</p><button class="btn sub" onclick="go(\'course\')">コースを見る</button></div>';
   }
   if(view==='course'){
     h+='<h1>🔰 初心者おすすめコース</h1><div class="card"><p class="muted" style="margin:0">器具なしの全身メニュー(5種目)。1日おき(週2〜3回)が目安です。</p></div>';
+    h+='<div class="card nudge"><p class="muted" style="margin:0">⚠️ 無理のない範囲で行ってください。痛みや持病がある方は、始める前に医師に相談を。</p></div>';
     COURSE.forEach(function(c,i){
       var n=t.sets.filter(function(s){return s.ex===c.name}).length,timed=!!c.secs;
       h+='<div class="card'+(n>=c.sets?' done':'')+'"><p class="big">'+(i+1)+'. '+c.name+'</p><p class="muted">'+c.tip+'</p><p style="margin:8px 0"><b>'+(timed?c.secs+'秒':c.reps+'回')+' × '+c.sets+'セット</b>　今日:'+n+'/'+c.sets+'</p><p style="margin:0;font-size:14px">✨ <b>期待できる効果</b><br>'+c.effect+'</p>'+(timed?(plank.id?'<button class="btn red" onclick="plankCancel()">残り <span id="pk">'+plank.left+'</span> 秒(中止)</button>':'<button class="btn" onclick="plankStart('+i+')">'+c.secs+'秒タイマーを開始</button>'):'<button class="btn" onclick="courseSet('+i+')">1セット完了を記録</button>')+'</div>';
     });
-    h+='<div class="card"><p class="muted" style="margin:0">・セット間は1〜2分休む<br>・痛みが出たらすぐ中止<br>・腕立て20回やスクワット50回がきつい間は、数回に分けたり回数を減らしてOK<br>・効果は食事・睡眠・継続で変わります(目安は2〜3か月)<br>・「タイマー」タブで運動時間も計れます</p></div><button class="btn sub" onclick="go(\'home\')">← ホームに戻る</button>';
+    h+='<div class="card"><p class="muted" style="margin:0">・セット間は1〜2分休む<br>・無理のない範囲で行い、痛みが出たらすぐ中止してください。持病やケガがある方は、始める前に医師に相談してください<br>・腕立て20回やスクワット50回がきつい間は、数回に分けたり回数を減らしてOK<br>・効果は食事・睡眠・継続で変わります(目安は2〜3か月)<br>・「タイマー」タブで運動時間も計れます</p></div><button class="btn sub" onclick="go(\'home\')">← ホームに戻る</button>';
   }
   if(view==='backup'){
     h+='<h1>💾 バックアップ</h1><div class="card"><p class="big">書き出す</p><p class="muted">下の文字をコピーして、メモアプリなどに貼り付けて保管してください。</p><textarea id="bk" readonly style="margin:8px 0">'+esc(JSON.stringify({days:S.days,exercises:S.exercises}))+'</textarea><button class="btn" onclick="copyBk()">コピーする</button></div><div class="card"><p class="big">読み込む</p><p class="muted">コピーしておいたバックアップの文字を貼り付けて「読み込む」を押します。今の記録は置き換わります。</p><textarea id="rs" placeholder="ここに貼り付け" style="margin:8px 0"></textarea><button class="btn sub" id="rsb" onclick="restoreBk()">読み込む</button></div><button class="btn sub" onclick="go(\'hist\')">← 履歴に戻る</button>';
@@ -148,6 +155,11 @@ function render(){
 function courseSet(i){var c=COURSE[i],o={ex:c.name,reps:c.secs||c.reps};if(c.secs)o.unit='秒';day().sets.push(o);S.exercises=[c.name].concat(S.exercises.filter(function(e){return e!==c.name})).slice(0,50);save();render();toast('記録しました 💪')}
 function plankStart(i){if(plank.id)return;plank.left=COURSE[i].secs;plank.id=setInterval(function(){plank.left--;var e=document.getElementById('pk');if(e)e.textContent=plank.left;if(plank.left<=0){clearInterval(plank.id);plank.id=null;try{navigator.vibrate&&navigator.vibrate(400)}catch(x){}courseSet(i)}},1000);render()}
 function plankCancel(){clearInterval(plank.id);plank.id=null;render()}
+var installEv=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installEv=e;if(view==='home')render()});
+window.addEventListener('appinstalled',function(){installEv=null;if(view==='home')render()});
+function isApp(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true}
+function doInstall(){if(!installEv)return;installEv.prompt();installEv.userChoice.then(function(){installEv=null;render()}).catch(function(){})}
 var rsArm=false;
 function copyBk(){var e=document.getElementById('bk');e.focus();e.select();e.setSelectionRange(0,e.value.length);var ok=false;try{ok=document.execCommand('copy')}catch(x){}toast(ok?'コピーしました':'文字を選択しました。長押ししてコピーしてください')}
 function restoreBk(){
