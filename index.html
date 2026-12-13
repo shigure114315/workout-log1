@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>筋トレログ</title>
+<meta name="claude:search" content="筋トレの種目と回数、睡眠時間、トレーニング時間をスマホで記録するアプリです。ホーム画面で未記録を知らせて急かす、Duolingo風のストリーク表示つき。ストップウォッチ、履歴、ワークアウトトラッカーとしても使えます。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#58cc02">
+<style>
+:root{--bg:#f7f7f7;--card:#fff;--text:#2b2b2b;--muted:#777;--line:#e5e5e5;--accent:#58cc02;--accent-d:#46a302;--warn:#ff9600;--warn-bg:#fff4e0;--ok-bg:#e8f9d6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131f24;--card:#1f2c33;--text:#f1f7fb;--muted:#9fb0ba;--line:#37464f;--warn-bg:#3a2b12;--ok-bg:#1d3a14}color-scheme:dark}
+:root[data-theme="dark"]{--bg:#131f24;--card:#1f2c33;--text:#f1f7fb;--muted:#9fb0ba;--line:#37464f;--warn-bg:#3a2b12;--ok-bg:#1d3a14}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+body{max-width:520px;margin:0 auto;padding:16px 16px 96px}
+h1{font-size:20px;margin:4px 0 14px;padding-right:84px}
+h2{font-size:15px;margin:18px 0 8px;color:var(--muted)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.nudge{border-color:var(--warn);background:var(--warn-bg)}
+.done{border-color:var(--accent);background:var(--ok-bg)}
+.big{font-size:18px;font-weight:700;margin:0 0 6px}
+.muted{color:var(--muted);font-size:13px}
+button{font:inherit;cursor:pointer;border:none;border-radius:14px;padding:12px 16px;font-weight:700}
+.btn{background:var(--accent);color:#fff;box-shadow:0 4px 0 var(--accent-d);width:100%;margin-top:8px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--accent-d)}
+.btn.sub{background:var(--card);color:var(--text);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.btn.red{background:#ff4b4b;box-shadow:0 4px 0 #d33}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+input{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--text)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);color:var(--text);border:2px solid var(--line);padding:9px 13px;border-radius:12px;font-weight:600}
+.chip.on{background:var(--accent);border-color:var(--accent-d);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 8px;text-align:center}
+.stats b{display:block;font-size:20px}
+.li{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border:none}
+.li button{background:none;color:var(--muted);padding:4px 8px}
+.streak{font-size:15px;font-weight:700;color:var(--warn)}
+.sw{font-size:56px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin:14px 0}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:flex;width:100%;max-width:520px}
+nav button{flex:1;background:none;color:var(--muted);border-radius:0;padding:10px 2px;font-size:11px}
+nav button span{display:block;font-size:20px}
+nav button.on{color:var(--accent-d)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px}
+textarea{font:inherit;font-size:12px;width:100%;min-height:120px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--text);word-break:break-all}
+.helpbtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:max(12px,calc((100vw - 520px)/2 + 12px));z-index:20;padding:7px 14px;border-radius:999px;background:var(--card);color:var(--accent-d);border:2px solid var(--line);font-size:13px;box-shadow:0 2px 0 var(--line)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);color:var(--text);width:100%;max-width:520px;max-height:85vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet h2{margin:0 0 4px;font-size:20px;color:var(--text)}
+.sheet h3{margin:14px 0 4px;font-size:15px}
+.sheet p{margin:0;font-size:14px;line-height:1.7;color:var(--muted)}
+</style>
+</head>
+<body>
+<button class="helpbtn" onclick="openHelp()" aria-label="使い方を見る">❓ 使い方</button>
+<div id="app"></div>
+<div id="help" class="ov" style="display:none" onclick="if(event.target===this)closeHelp()"><div class="sheet">
+<h2>❓ 使い方</h2>
+<h3>🏠 ホーム</h3><p>今日の筋トレや睡眠が未記録だと、オレンジのカードでお知らせします。「今日のまとめ」で記録を確認でき、🔥の連続日数をとぎれさせないよう毎日記録しましょう。</p>
+<h3>💪 筋トレを記録する</h3><p>下の「筋トレ」タブで種目を入力し(過去に入力した種目は候補に出ます)、回数のボタンを選んで「記録する」を押します。20回を超える数は「それ以上」を選んで手入力できます。</p>
+<h3>😴 睡眠を記録する</h3><p>「睡眠」タブで時間を入力して保存します。ホームの「今日のまとめ」の睡眠をタップしても開けます。</p>
+<h3>⏱️ タイマー</h3><p>「スタート」と「停止」で筋トレ時間を計り、「今日の筋トレ時間に保存」で記録します。</p>
+<h3>🔰 初心者おすすめコース</h3><p>ホームの一番下から開けます。やり方と期待できる効果を見ながら、「1セット完了を記録」で記録に追加されます。プランクは60秒タイマーつきです。</p>
+<h3>📅 履歴</h3><p>過去の記録を日ごとに見られます。一番下の「バックアップ・復元」で、記録を文字として書き出して保管したり、復元したりできます。</p>
+<h3>📱 ご注意</h3><p>記録はこのスマホのブラウザ内に保存されます。ブラウザのデータを消すと記録も消えます。ホーム画面に追加するには、Chromeのメニュー(︙)から「ホーム画面に追加」を選んでください。</p>
+<button class="btn" onclick="closeHelp()">閉じる</button>
+</div></div>
+<script>
+var KEY='workout-app-v1';
+var DEF_REPS=[1,2,3,4,5,6,7,8,9,10,20,30,40,50,60,70,80,90,100];
+var S={days:{},exercises:[],sw:{running:false,start:0,elapsed:0}};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.days)S=Object.assign(S,p)}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function dk(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function day(k){k=k||dk();if(!S.days[k])S.days[k]={sets:[],sleep:null,secs:0};return S.days[k]}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmt(s){s=Math.floor(s);var h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(r).padStart(2,'0')}
+function worked(k){var d=S.days[k];return d&&(d.sets.length>0||d.secs>0)}
+function streak(){var d=new Date(),n=0;if(!worked(dk(d)))d.setDate(d.getDate()-1);while(worked(dk(d))){n++;d.setDate(d.getDate()-1)}return n}
+var COURSE=[
+{name:'腕立て伏せ',reps:20,sets:1,tip:'肩幅より少し広く手をつき、頭からかかとまで一直線にして胸を床に近づけます。きつい場合は膝つきでもOK。',effect:'胸・腕・肩の筋肉が鍛えられ、上半身にハリが出ます。物を押す力や姿勢の安定にもつながります。'},
+{name:'スクワット',reps:50,sets:1,tip:'足を肩幅に開き、いすに座るようにお尻を引いて下げます。膝がつま先より出すぎないように。',effect:'太もも・お尻など大きな筋肉を使うので、下半身の筋力アップと基礎代謝の維持に役立ち、歩く・階段をのぼる動きもラクになります。'},
+{name:'腹筋(クランチ)',reps:15,sets:2,tip:'仰向けで膝を立て、おへそを見るように肩が浮く程度に上体を起こします。反動は使いません。',effect:'お腹の前側の筋肉が鍛えられ、お腹まわりの引き締めや姿勢の安定、腰への負担の軽減が期待できます。'},
+{name:'背筋(バックエクステンション)',reps:15,sets:2,tip:'うつ伏せで手を頭の横に置き、息を吐きながら上体を軽く起こします。反らしすぎないように。',effect:'背中から腰の筋肉が鍛えられ、猫背の予防や姿勢の改善、腰を支える力の向上が期待できます。'},
+{name:'プランクホールド',secs:60,sets:1,tip:'ひじとつま先で体を支え、頭からかかとまで一直線に保ちます。お尻が上がったり落ちたりしないよう、呼吸は止めません。',effect:'お腹の深い部分など体幹(コア)が鍛えられ、姿勢の安定や腰への負担の軽減、他の種目のフォーム安定に役立ちます。'}
+];
+var plank={left:0,id:null};
+var view='home',draft={ex:'',reps:null,custom:false,customVal:''},toastT;
+function toast(m){var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},1600)}
+function go(v){view=v;render()}
+var tabs=[['home','🏠','ホーム'],['log','💪','筋トレ'],['sleep','😴','睡眠'],['timer','⏱️','タイマー'],['hist','📅','履歴']];
+function render(){
+  var t=day(),h='';
+  if(view==='home'){
+    var st=streak(),done=t.sets.length>0||t.secs>0,total=t.sets.reduce(function(a,s){return a+(s.unit?0:s.reps)},0);
+    h+='<h1>筋トレログ <span class="streak">🔥 '+st+'日連続</span></h1>';
+    if(done){h+='<div class="card done"><p class="big">✅ 今日の筋トレは完了!</p><p class="muted">この調子で明日も続けよう。追加の記録もできます。</p><button class="btn sub" onclick="go(\'log\')">さらに記録する</button></div>'}
+    else{h+='<div class="card nudge"><p class="big">💪 今日の筋トレがまだです!</p><p class="muted">'+(st>0?st+'日連続の記録がとぎれてしまいます。今すぐ1種目だけでもやろう!':'まずは1種目、1回から始めよう。')+'</p><button class="btn" onclick="go(\'log\')">今すぐ記録する</button></div>'}
+    if(t.sleep==null){h+='<div class="card nudge"><p class="big">😴 睡眠時間が未記録です</p><button class="btn sub" onclick="go(\'sleep\')">睡眠を入力</button></div>'}
+
+    h+='<h2>今日のまとめ</h2><div class="card stats"><div><b>'+t.sets.length+'</b><span class="muted">セット</span></div><div><b>'+total+'</b><span class="muted">合計回数</span></div><div><b>'+fmt(t.secs)+'</b><span class="muted">筋トレ時間</span></div><div onclick="go(\'sleep\')" style="cursor:pointer"><b>'+(t.sleep==null?'--':t.sleep+'時間')+'</b><span class="muted">睡眠'+(t.sleep==null?'(タップで入力)':'')+'</span></div></div>';
+    h+='<div class="card"><p class="big">🔰 初心者おすすめコース</p><p class="muted">器具なしの5種目。週2〜3回、1日おきから始めよう。</p><button class="btn sub" onclick="go(\'course\')">コースを見る</button></div>';
+  }
+  if(view==='course'){
+    h+='<h1>🔰 初心者おすすめコース</h1><div class="card"><p class="muted" style="margin:0">器具なしの全身メニュー(5種目)。1日おき(週2〜3回)が目安です。</p></div>';
+    COURSE.forEach(function(c,i){
+      var n=t.sets.filter(function(s){return s.ex===c.name}).length,timed=!!c.secs;
+      h+='<div class="card'+(n>=c.sets?' done':'')+'"><p class="big">'+(i+1)+'. '+c.name+'</p><p class="muted">'+c.tip+'</p><p style="margin:8px 0"><b>'+(timed?c.secs+'秒':c.reps+'回')+' × '+c.sets+'セット</b>　今日:'+n+'/'+c.sets+'</p><p style="margin:0;font-size:14px">✨ <b>期待できる効果</b><br>'+c.effect+'</p>'+(timed?(plank.id?'<button class="btn red" onclick="plankCancel()">残り <span id="pk">'+plank.left+'</span> 秒(中止)</button>':'<button class="btn" onclick="plankStart('+i+')">'+c.secs+'秒タイマーを開始</button>'):'<button class="btn" onclick="courseSet('+i+')">1セット完了を記録</button>')+'</div>';
+    });
+    h+='<div class="card"><p class="muted" style="margin:0">・セット間は1〜2分休む<br>・痛みが出たらすぐ中止<br>・腕立て20回やスクワット50回がきつい間は、数回に分けたり回数を減らしてOK<br>・効果は食事・睡眠・継続で変わります(目安は2〜3か月)<br>・「タイマー」タブで運動時間も計れます</p></div><button class="btn sub" onclick="go(\'home\')">← ホームに戻る</button>';
+  }
+  if(view==='backup'){
+    h+='<h1>💾 バックアップ</h1><div class="card"><p class="big">書き出す</p><p class="muted">下の文字をコピーして、メモアプリなどに貼り付けて保管してください。</p><textarea id="bk" readonly style="margin:8px 0">'+esc(JSON.stringify({days:S.days,exercises:S.exercises}))+'</textarea><button class="btn" onclick="copyBk()">コピーする</button></div><div class="card"><p class="big">読み込む</p><p class="muted">コピーしておいたバックアップの文字を貼り付けて「読み込む」を押します。今の記録は置き換わります。</p><textarea id="rs" placeholder="ここに貼り付け" style="margin:8px 0"></textarea><button class="btn sub" id="rsb" onclick="restoreBk()">読み込む</button></div><button class="btn sub" onclick="go(\'hist\')">← 履歴に戻る</button>';
+  }
+  if(view==='log'){
+    h+='<h1>筋トレを記録</h1><div class="card"><p class="big">種目</p><input id="ex" list="exl" placeholder="例:腕立て伏せ" value="'+esc(draft.ex)+'" oninput="draft.ex=this.value"><datalist id="exl">'+S.exercises.map(function(e){return '<option value="'+esc(e)+'">'}).join('')+'</datalist>';
+    if(S.exercises.length){h+='<div class="chips" style="margin-top:10px">'+S.exercises.slice(0,8).map(function(e,i){return '<button class="chip" onclick="pickEx('+i+')">'+esc(e)+'</button>'}).join('')+'</div>'}
+    h+='</div><div class="card"><p class="big">回数</p><div class="chips">'+DEF_REPS.map(function(n){return '<button class="chip'+(!draft.custom&&draft.reps===n?' on':'')+'" onclick="pickReps('+n+')">'+n+'</button>'}).join('')+'<button class="chip'+(draft.custom?' on':'')+'" onclick="pickCustom()">それ以上</button></div>';
+    if(draft.custom){h+='<input id="cv" type="number" inputmode="numeric" min="1" placeholder="回数を入力" style="margin-top:10px" value="'+esc(draft.customVal)+'" oninput="draft.customVal=this.value">'}
+    h+='</div><button class="btn" onclick="addSet()">記録する</button>';
+    h+='<h2>今日の記録</h2><div class="card">'+(t.sets.length?t.sets.map(function(s,i){return '<div class="li"><span>'+esc(s.ex)+' ×<b>'+s.reps+'</b>'+(s.unit||'回')+'</span><button onclick="delSet('+i+')">削除</button></div>'}).join(''):'<p class="muted">まだ記録がありません</p>')+'</div>';
+  }
+  if(view==='sleep'){
+    h+='<h1>睡眠時間</h1><div class="card"><p class="big">昨夜は何時間寝ましたか?</p><input id="sl" type="number" inputmode="decimal" step="0.5" min="0" max="24" placeholder="例:7.5" value="'+(t.sleep==null?'':t.sleep)+'"><div class="chips" style="margin-top:10px">'+[5,6,7,8,9].map(function(n){return '<button class="chip" onclick="document.getElementById(\'sl\').value='+n+'">'+n+'時間</button>'}).join('')+'</div><button class="btn" onclick="saveSleep()">保存</button></div>';
+  }
+  if(view==='timer'){
+    h+='<h1>筋トレタイマー</h1><div class="card"><div class="sw" id="swd">'+fmt(swNow())+'</div><div class="row">'+(S.sw.running?'<button class="btn red" onclick="swToggle()">停止</button>':'<button class="btn" onclick="swToggle()">'+(S.sw.elapsed>0?'再開':'スタート')+'</button>')+'<button class="btn sub" onclick="swReset()">リセット</button></div><button class="btn sub" onclick="swSave()">今日の筋トレ時間に保存</button></div><p class="muted">今日の合計筋トレ時間:'+fmt(t.secs)+'</p>';
+  }
+  if(view==='hist'){
+    var ks=Object.keys(S.days).sort().reverse().filter(function(k){var d=S.days[k];return d.sets.length||d.secs||d.sleep!=null});
+    h+='<h1>履歴</h1>'+(ks.length?ks.map(function(k){var d=S.days[k],tot=d.sets.reduce(function(a,s){return a+(s.unit?0:s.reps)},0);return '<div class="card"><p class="big">'+k.replace(/-/g,'/')+'</p><p class="muted">'+d.sets.length+'セット・合計'+tot+'回・'+fmt(d.secs)+'・睡眠 '+(d.sleep==null?'未記録':d.sleep+'時間')+'</p>'+(d.sets.length?'<p style="margin:6px 0 0;font-size:14px">'+d.sets.map(function(s){return esc(s.ex)+' '+s.reps+(s.unit||'')}).join(' / ')+'</p>':'')+'</div>'}).join(''):'<div class="card"><p class="muted">まだ履歴がありません</p></div>');
+    h+='<div class="card"><p class="big">💾 バックアップ</p><p class="muted">記録を文字として書き出し、あとから復元できます。</p><button class="btn sub" onclick="go(\'backup\')">バックアップ・復元</button></div>';
+  }
+  h+='<nav><div>'+tabs.map(function(x){return '<button class="'+(view===x[0]?'on':'')+'" onclick="go(\''+x[0]+'\')"><span>'+x[1]+'</span>'+x[2]+'</button>'}).join('')+'</div></nav>';
+  document.getElementById('app').innerHTML=h;
+}
+function courseSet(i){var c=COURSE[i],o={ex:c.name,reps:c.secs||c.reps};if(c.secs)o.unit='秒';day().sets.push(o);S.exercises=[c.name].concat(S.exercises.filter(function(e){return e!==c.name})).slice(0,50);save();render();toast('記録しました 💪')}
+function plankStart(i){if(plank.id)return;plank.left=COURSE[i].secs;plank.id=setInterval(function(){plank.left--;var e=document.getElementById('pk');if(e)e.textContent=plank.left;if(plank.left<=0){clearInterval(plank.id);plank.id=null;try{navigator.vibrate&&navigator.vibrate(400)}catch(x){}courseSet(i)}},1000);render()}
+function plankCancel(){clearInterval(plank.id);plank.id=null;render()}
+var rsArm=false;
+function copyBk(){var e=document.getElementById('bk');e.focus();e.select();e.setSelectionRange(0,e.value.length);var ok=false;try{ok=document.execCommand('copy')}catch(x){}toast(ok?'コピーしました':'文字を選択しました。長押ししてコピーしてください')}
+function restoreBk(){
+  var v=document.getElementById('rs').value.trim();
+  if(!v){toast('バックアップの文字を貼り付けてください');return}
+  var p;try{p=JSON.parse(v)}catch(x){toast('読み込めませんでした。全体をコピーできているか確認してください');return}
+  if(!p||typeof p.days!=='object'||p.days===null||Array.isArray(p.days)){toast('バックアップの形式が違います');return}
+  if(!rsArm){rsArm=true;document.getElementById('rsb').textContent='もう一度押すと今の記録が置き換わります';return}
+  var nd={};
+  Object.keys(p.days).forEach(function(k){var d=p.days[k];if(!d||typeof d!=='object')return;
+    nd[k]={sets:(Array.isArray(d.sets)?d.sets:[]).filter(function(s){return s&&typeof s.ex==='string'&&typeof s.reps==='number'}).map(function(s){var o={ex:s.ex,reps:s.reps};if(s.unit==='秒')o.unit='秒';return o}),sleep:typeof d.sleep==='number'?d.sleep:null,secs:typeof d.secs==='number'?d.secs:0}});
+  S.days=nd;S.exercises=(Array.isArray(p.exercises)?p.exercises:[]).filter(function(e){return typeof e==='string'}).slice(0,50);
+  rsArm=false;save();toast('復元しました');go('home');
+}
+function openHelp(){document.getElementById('help').style.display='flex'}
+function closeHelp(){document.getElementById('help').style.display='none'}
+function pickEx(i){draft.ex=S.exercises[i];render()}
+function pickReps(n){draft.reps=n;draft.custom=false;render()}
+function pickCustom(){draft.custom=true;draft.reps=null;render()}
+function addSet(){
+  var ex=draft.ex.trim(),r=draft.custom?parseInt(draft.customVal,10):draft.reps;
+  if(!ex){toast('種目を入力してください');return}
+  if(!r||r<1){toast('回数を選んでください');return}
+  day().sets.push({ex:ex,reps:r});
+  S.exercises=[ex].concat(S.exercises.filter(function(e){return e!==ex})).slice(0,50);
+  save();draft.reps=null;draft.custom=false;draft.customVal='';render();toast('記録しました 💪');
+}
+function delSet(i){day().sets.splice(i,1);save();render()}
+function saveSleep(){var v=parseFloat(document.getElementById('sl').value);if(isNaN(v)||v<0||v>24){toast('0〜24の数字を入力してください');return}day().sleep=v;save();toast('睡眠を保存しました');go('home')}
+function swNow(){return S.sw.elapsed+(S.sw.running?(Date.now()-S.sw.start)/1000:0)}
+function swToggle(){if(S.sw.running){S.sw.elapsed=swNow();S.sw.running=false}else{S.sw.start=Date.now();S.sw.running=true}save();render()}
+function swReset(){S.sw={running:false,start:0,elapsed:0};save();render()}
+function swSave(){var s=Math.round(swNow());if(s<1){toast('時間が0です');return}day().secs+=s;S.sw={running:false,start:0,elapsed:0};save();render();toast('筋トレ時間を保存しました')}
+setInterval(function(){if(view==='timer'&&S.sw.running){var e=document.getElementById('swd');if(e)e.textContent=fmt(swNow())}},250);
+render();
+</script>
+</body>
+</html>
