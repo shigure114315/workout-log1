@@ -6,6 +6,13 @@
 <meta name="claude:search" content="筋トレの種目と回数、睡眠時間、トレーニング時間をスマホで記録するアプリです。ホーム画面で未記録を知らせて急かす、Duolingo風のストリーク表示つき。ストップウォッチ、履歴、ワークアウトトラッカーとしても使えます。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#58cc02">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="筋トレログ">
+
 <style>
 :root{--bg:#f7f7f7;--card:#fff;--text:#2b2b2b;--muted:#777;--line:#e5e5e5;--accent:#58cc02;--accent-d:#46a302;--warn:#ff9600;--warn-bg:#fff4e0;--ok-bg:#e8f9d6;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -177,5 +184,6 @@ function swSave(){var s=Math.round(swNow());if(s<1){toast('時間が0です');re
 setInterval(function(){if(view==='timer'&&S.sw.running){var e=document.getElementById('swd');if(e)e.textContent=fmt(swNow())}},250);
 render();
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
 </html>
